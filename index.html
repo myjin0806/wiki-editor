@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KXXCHOWIKI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+    body { font-family: 'Pretendard', sans-serif; background-color: #f4f6f8; display: flex; justify-content: center; padding: 20px; color: #333; margin: 0; }
+    .maker-wrap { display: flex; gap: 20px; width: 100%; max-width: 1400px; flex-wrap: wrap; align-items: flex-start; }
+    
+    .panel-left { flex: 1; min-width: 340px; background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-height: 90vh; overflow-y: auto; }
+    .panel-right { flex: 2.2; min-width: 380px; background: white; border-radius: 12px; padding: 0; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; }
+    
+    h2.title-h2 { color: #008275; margin-top: 0; font-weight: 900; text-align: center; margin-bottom: 25px; }
+    .section-head { font-size: 15px; font-weight: bold; border-bottom: 2px solid #333; padding-bottom: 5px; margin: 25px 0 10px 0; }
+    
+    .input-grp { margin-bottom: 12px; }
+    .input-grp label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #555; }
+    .input-grp input, .input-grp textarea, .input-grp select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 13px; }
+    .input-grp textarea { resize: vertical; height: 60px; }
+    
+    .btn-add { background: #e0f2f1; color: #008275; border: none; padding: 10px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; display: block; width: 100%; margin-top: 10px; }
+    .btn-add:hover { background: #c8e6e5; }
+    
+    .btn-copy { background: #262626; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 14px; transition: 0.2s; white-space: nowrap; }
+    .btn-copy:hover { background: #000; }
+    .btn-save-html { background: #8eccb5; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 14px; transition: 0.2s; white-space: nowrap; }
+    .btn-save-html:hover { background: #6abd9f; }
+    .btn-save-img { background: #008275; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 14px; transition: 0.2s; white-space: nowrap; }
+    .btn-save-img:hover { background: #00665c; }
+    
+    .btn-draft { background: #e9ecef; color: #333; border: 1px solid #ccc; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.2s; flex: 1;}
+    .btn-draft:hover { background: #dee2e6; }
+
+    .preview-header { background: #008275; color: white; padding: 12px 20px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; }
+    #preview-area { padding: 20px; background: #fff; overflow-y: auto; max-height: 80vh; }
+
+    .img-manage-list { margin-top: 8px; border: 1px dashed #ccc; padding: 8px; border-radius: 6px; background: #fff; }
+    .img-manage-item { display: flex; align-items: center; gap: 10px; background: #f1f3f5; padding: 6px; border-radius: 4px; margin-bottom: 6px; font-size: 12px; }
+    .img-manage-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; }
+
+    .welcome-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 99999; padding: 15px; box-sizing: border-box; }
+    .welcome-modal { background: white; padding: 25px; border-radius: 16px; width: 480px; max-width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease; display: flex; flex-direction: column; max-height: 85vh; }
+    .welcome-title { font-size: 20px; font-weight: 900; color: #008275; text-align: center; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; }
+    .welcome-content { font-size: 13px; line-height: 1.6; color: #444; margin-bottom: 15px; text-align: justify; overflow-y: auto; padding-right: 5px; }    
+    .welcome-content ul { padding-left: 20px; margin: 8px 0; }
+    .welcome-content li { margin-bottom: 6px; }
+    .btn-modal-close { background: #008275; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+    .btn-modal-close:hover { background: #00665c; }
+    @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media screen and (max-width: 600px) {
+        .welcome-title { font-size: 17px !important; }
+        .welcome-content { font-size: 11.5px !important; line-height: 1.5 !important; }
+        .welcome-modal { padding: 18px !important; }
+    }
+</style>
+</head>
+<body>
+
+<div class="welcome-modal-overlay" id="welcomeModal">
+    <div class="welcome-modal">
+        <div class="welcome-title">KXXCHOWIKI 에디터 가이드</div>
+        <div class="welcome-content">
+            그간 티스토리 코드로 배포를 했으나 이래저래 어려움이 많아 가볍게 수정이 가능한 에디터를 새로 제작해보았습니다! ⁃ ⩊ ⁃  최하단 카피라이트 삭제, 에디터 자작 발언 등의 행위는 당연히 금지하고 있습니다 ㅜ.ㅜ 이를 제외한 원본을 훼손하지 않는 선에서 일부 수정은 허용하고 있으며 (추가 표 삽입, 자간 조절 등 문의 없이 코드 수정 사용 가능) 이외 문의는 언제나 <a href="http://spin-spin.com/pockyandcancho" target="_blank" style="color: #008275; text-decoration: none;">http://spin-spin.com/pockyandcancho </a>를 통해 주시면 빠른 회신 및 업데이트 하도록 하겠습니다!
+<br><br>
+            <span style="color: #888;">에디터 사용 금지 드림) 사카모토 데이즈 ㅡ 나구모 요이치 </span><br><br>
+               만들고 인용으로 자랑해주시면 정말... 좋아합니다<br>
+               매번 인용으로 자랑해주시는 분들께 감사하고 있어요  (⸝⸝๑  ̫ ๑⸝⸝⸝) <br>
+               
+            
+            <hr style="border:0; border-top:1px solid #eee; margin:12px 0;">
+               <span style="color: #008275;">1차 수정</span> 사진 자유 크기 조절 & 위치 맞춤 기능 (๑ ⩊ ๑)<br>
+               <span style="color: #008275;">2차 수정</span> 티스토리 미사용을 위해 사진 저장 기능(⁃ ⩊ ⁃)<br>
+               <span style="color: #008275;">3차 수정</span> 저장/불러오기 기능 및 텍스트 꾸미기 기능 (ᴖ⩊ᴖ)<br>
+               <span style="color: #008275;">4차 수정</span> 스포일러, 아이콘, 항목 및 본문 문단 드래그 순서 변경<br>
+               <span style="color: #008275;">5차 수정</span> 복사 붙여넣기 오류 수정 및 화면 깨짐 오류 수정<br>
+               <span style="color: #008275;">6차 수정</span> 표 생성기 및 셀별 색상 지정 기능 추가!<br>
+               <span style="color: #008275;">7차 수정</span> 취소선, 하이라이트, 표 병합 기능 추가!<br>
+            <hr style="border:0; border-top:1px solid #eee; margin:12px 0;">
+            <b>특수 태그 사용 안내</b>
+            <ul>
+                <li><b>각주 달기</b>: 문장 뒤에 <code>[각주:설명내용]</code>을 적으면 실시간으로 팝업/목록이 생성됩니다. </li>
+                <li><b>스포일러</b>: <code>[스포일러:내용]</code>을 적으면 각주와 동일한 기능으로 파란색 [스포일러] 글씨가 표시됩니다!</li>
+                <li><b>아이콘 삽입</b>: 아이콘 파일을 등록하고 <code>[아이콘:1]</code> 형태로 본문이나 표 내용에 삽입할 수 있습니다.</li>
+                <li><b>사진 삽입</b>: 문단 내 사진 업로드는 원하는 위치에 <code>[사진:1]</code>, <code>[사진:2]</code> 를 기입하면 됩니다!</li>
+                <li><b>표 삽입</b>: 가이드 아래의 <b>[표 관리소]</b>에서 표를 만들고, 본문에 <code>[표:1]</code>을 적어 매칭하세요!</li>
+                <li><b>인용구 틀</b>: 대사나 강조 구절은 <code>[인용구:원문대사|번역설명]</code> 태그를 사용해 인용구 틀을 끼울 수 있습니다.</li>
+                <li><b>텍스트 스타일</b>: <code>[굵게:강조할내용]</code>, <code>[링크:클릭할텍스트|https://이동할주소]</code>, <code>[색상:색칠할내용|#ff0000]</code>, <code>[취소선:내용]</code>, <code>[밑줄:내용]</code>, <code>[형광펜:내용]</code> (원하는 색상은 <code>[형광펜:내용|#HEX]</code>) 등을 통해 텍스트를 꾸밀 수 있습니다.</li>
+            </ul>
+        </div>
+        <button class="btn-modal-close" onclick="closeWelcomeModal()">에디터 시작하기</button>
+    </div>
+</div>
+<div class="maker-wrap">
+    <div class="panel-left">
+        <h2 class="title-h2">KXXCHOWIKI</h2>
+
+        <div class="section-head">1. 기본 설정</div>
+        <div class="input-grp" style="display: flex; gap: 10px; align-items: center;">
+            <div style="flex: 1;">
+                <label>문서 제목</label>
+                <input type="text" id="in-title" value="문서 제목을 입력하세요" oninput="updatePreview()">
+            </div>
+            <div style="width: 70px;">
+                <label>테마 색상</label>
+                <input type="color" id="in-color" value="#008275" style="height: 40px; padding: 0; border: none; cursor: pointer;" oninput="updatePreview()">
+            </div>
+            <div style="width: 70px;">
+                <label>표 글씨색</label>
+                <input type="color" id="in-text-color" value="#ffffff" style="height: 40px; padding: 0; border: none; cursor: pointer;" oninput="updatePreview()">
+            </div>
+        </div>
+        
+        <div class="input-grp">
+            <label>최근 수정 시각</label>
+            <input type="text" id="in-edit-time" value="2026-01-23 45:67:89" oninput="updatePreview()">
+        </div>
+
+        <div class="input-grp"> 
+            <label>분류 설정 (분류 이름 | 이동할 링크 URL) 한 줄에 하나씩</label> 
+            <textarea id="in-category" style="height: 60px;" oninput="updatePreview()">장르명 | https://example.com&#13;&#10;등장인물 | https://example.com</textarea> 
+        </div>
+        
+        <div class="input-grp" style="display: flex; align-items: center; gap: 8px; background: #def1e4; padding: 10px; border-radius: 6px;">
+            <input type="checkbox" id="in-spoiler" checked onchange="updatePreview()" style="width: auto; margin: 0;">
+            <label style="margin: 0; color: #004d40;">상단에 스포일러 경고 표시</label>
+        </div>
+
+        <div class="section-head">2. 프로필 표 (인포박스)</div>
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
+            <div class="input-grp"> <label>표 상단 이름</label> <input type="text" id="in-info-title" value="캐릭터 이름" oninput="updatePreview()"> </div>
+            <div class="input-grp"> <label>표 상단 부제목</label> <input type="text" id="in-info-sub" value="영문명 또는 부제목을 입력하세요" oninput="updatePreview()"> </div>
+            <div class="input-grp"> 
+                <label>프로필 사진 (마우스 드래그/휠로 비율 맞춤 가능)</label> 
+                <input type="file" id="in-info-img-file" accept="image/*" onchange="handleProfileImage(this)" style="background: #fff;"> 
+            </div>
+            
+            <div class="input-grp" style="display: flex; align-items: center; gap: 8px; background: #e0f2f1; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                <input type="checkbox" id="in-show-extra" onchange="updatePreview()" style="width: auto; margin: 0;">
+                <label style="margin: 0; color: #004d40; font-weight: bold;">▼ 표 맨 아래 기타 정보 박스 표시하기</label>
+            </div>
+            <div id="extra-settings-zone" style="background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 6px; margin-bottom: 15px; display: none;">
+                <div class="input-grp">
+                    <label>기타 정보 제목</label>
+                    <input type="text" id="in-extra-title" value="기타 정보" oninput="updatePreview()">
+                </div>
+                <div class="input-grp">
+                    <label>기타 정보 글씨 내용</label>
+                    <textarea id="in-extra-text" oninput="updatePreview()">여기에 내용을 입력하세요.</textarea>
+                </div>
+                <div class="input-grp">
+                    <label>기타 정보 삽입 사진 (마우스 조절 가능)</label>
+                    <input type="file" id="in-extra-img-file" accept="image/*" onchange="handleExtraImage(this)" style="background: #fff;">
+                </div>
+            </div>
+
+            <div class="input-grp" style="background: #e8f5e9; padding: 10px; border-radius: 6px; margin-bottom: 15px; border: 1px dashed #008275;">
+                <label style="color: #004d40; margin-bottom: 6px;">아이콘 등록 (파일 여러 개 동시 선택 가능)</label>
+                <input type="file" multiple accept="image/*" id="in-info-icon-files" onchange="handleGlobalIconFiles(this)" style="display:none;">
+                <button type="button" class="btn-add" onclick="document.getElementById('in-info-icon-files').click()" style="margin: 0; padding: 6px 12px; background: #fff; border: 1px solid #008275; width: auto; font-size: 12px;">+ 아이콘 파일 추가하기</button>
+                <div class="img-manage-list" id="global-icon-list" style="margin-top: 8px; border: none; padding: 0;"></div>
+                <div style="font-size: 11px; color: #666; margin-top: 8px;">* 파일 등록 후 표 내용에 <code>[아이콘:1]</code> 형태로 매칭할 수 있습니다.</div>
+            </div>
+
+            <div class="input-grp">
+                <label>표 내용 (좌측 ≡ 아이콘을 드래그해 순서를 바꿀 수 있습니다!)</label>
+                <div id="info-rows-container"></div>
+                <button type="button" class="btn-add" onclick="addInfoRow()">+ 항목 한 줄 추가</button>
+            </div>
+        </div>
+
+        <div class="section-head">3. 본문 작성 (목차 및 내용)</div>
+        <div style="font-size: 12px; color: #666; margin-bottom: 10px; line-height: 1.5; background: #e8f5e9; padding: 10px; border-radius: 6px;">
+            <b>본문 특수 태그 가이드</b><br>
+            ➀ 기본 기능: <code>[각주:설명]</code>, <code>[스포일러:내용]</code>, <code>[인용구:대사|설명]</code><br>
+            ➁ 글씨 꾸미기: <code>[굵게:내용]</code>, <code>[링크:텍스트|URL]</code>, <code>[색상:내용|#HEX]</code><br>
+            ➂ <b>[NEW]</b> 꾸미기: <code>[취소선:내용]</code>, <code>[밑줄:내용]</code>, <code>[형광펜:내용|#옵션색상]</code><br>
+            ➃ 미디어: <code>[사진:1]</code>, <code>[아이콘:1]</code><br>
+            ➄ 표 삽입: 본문에 <code>[표:1]</code> 을 적고 <b>아래 '표 관리소'</b>에서 작성하세요!<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;ㄴ 병합: 표 관리소의 빈칸에 <code>[&lt;]</code>(왼쪽합치기), <code>[^]</code>(위쪽합치기) 기입!
+        </div>
+
+        <div class="input-grp" style="background: #fff; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+            <label style="color: #008275; margin-bottom: 6px; font-size: 14px;">본문 표 생성기</label>
+            <div style="font-size: 11px; color: #666; margin-bottom: 10px;">* 아래에서 표를 만들고 본문에 <code>[표:1]</code> 처럼 입력하여 매칭합니다.<br>* <b>병합 안내:</b> 합쳐질 빈칸에 내용 대신 <code>[&lt;]</code> 를 적으면 왼쪽과, <code>[^]</code> 를 적으면 위쪽과 합쳐집니다!</div>
+            <div id="global-table-list"></div>
+            <button type="button" class="btn-add" onclick="addGlobalTable()" style="margin: 0; padding: 8px 12px; background: #e0f2f1; border: 1px dashed #008275; width: 100%; font-size: 12px; color: #008275;">+ 새로운 표 만들기</button>
+        </div>
+        
+        <div id="sections-container"></div>
+        <button class="btn-add" onclick="addSectionUI()">+ 새 문단 추가하기</button>
+
+    </div>
+
+    <div class="panel-right">
+        <div class="preview-header">
+            <span>실시간 미리보기 ⁃ ⩊ ⁃ </span>
+        </div>
+        
+        <div id="preview-area"></div>
+
+        <div style="display: flex; gap: 10px; padding: 20px; background: #f9f9f9; border-top: 1px solid #eee; flex-wrap: wrap;">
+            <div style="flex-basis: 100%; display: flex; gap: 10px; margin-bottom: 5px;">
+                <button class="btn-draft" onclick="saveDraft()">임시 저장하기</button>
+                <button class="btn-draft" onclick="loadDraft()">임시 저장 불러오기</button>
+            </div>
+            <div style="flex-basis: 100%; display: flex; gap: 10px;">
+                <button class="btn-copy" onclick="copyHTML()">HTML 복사</button>
+                <button class="btn-save-html" onclick="downloadHTMLFile()">HTML 다운로드</button>
+                <button class="btn-save-img" onclick="saveAsImage()">이미지 저장</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeWelcomeModal() {
+        document.getElementById('welcomeModal').style.display = 'none';
+    }
+
+    // --- 상태 저장 변수들 ---
+    let srcProfileImg = "https://via.placeholder.com/300x380/eee/999?text=Profile+Image";
+    let profileTransform = { x: 0, y: 0, scale: 1 };
+    
+    let srcExtraImg = ""; 
+    let extraTransform = { x: 0, y: 0, scale: 1 };
+
+    let sectionImagesStorage = {}; 
+    let globalTablesStorage = []; // 본문 표 관리 글로벌 스토리지
+    let globalIconStorage = []; 
+
+    function handleProfileImage(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) { 
+                srcProfileImg = e.target.result; 
+                profileTransform = { x: 0, y: 0, scale: 1 }; 
+                updatePreview(); 
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function handleExtraImage(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) { 
+                srcExtraImg = e.target.result; 
+                extraTransform = { x: 0, y: 0, scale: 1 };
+                updatePreview(); 
+            };
+            reader.readAsDataURL(file);
+        } else {
+            srcExtraImg = "";
+            updatePreview();
+        }
+    }
+
+    // --- 글로벌 아이콘 처리 함수 ---
+    function handleGlobalIconFiles(input) {
+        const files = input.files;
+        if(files.length === 0) return;
+        let processed = 0;
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                globalIconStorage.push(e.target.result);
+                processed++;
+                if (processed === files.length) {
+                    input.value = "";
+                    renderGlobalIconList();
+                    updatePreview();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function renderGlobalIconList() {
+        const container = document.getElementById('global-icon-list');
+        container.innerHTML = '';
+        if (globalIconStorage.length === 0) {
+            container.innerHTML = '<div style="color:#aaa; font-size:11px; text-align:center; padding:5px; border: 1px dashed #ccc; border-radius: 4px;">등록된 아이콘이 없습니다.</div>';
+            return;
+        }
+        globalIconStorage.forEach((src, idx) => {
+            const item = document.createElement('div');
+            item.className = 'img-manage-item';
+            item.innerHTML = `
+                <img src="${src}" style="width:24px; height:24px;">
+                <span style="flex:1; font-weight:bold; color:#008275;">[아이콘:${idx + 1}] 매칭</span>
+                <button type="button" onclick="removeGlobalIcon(${idx})" style="background:#ff4d4f; color:white; border:none; padding:3px 6px; border-radius:3px; cursor:pointer; font-weight:bold;">지우기</button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function removeGlobalIcon(idx) {
+        globalIconStorage.splice(idx, 1);
+        renderGlobalIconList();
+        updatePreview();
+    }
+
+
+    // --- 표 항목 드래그 앤 드롭 함수들 ---
+    let dragRowItem = null;
+    function dragStartRow(e) {
+        dragRowItem = e.currentTarget;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', '');
+        setTimeout(() => { dragRowItem.style.opacity = '0.4'; }, 0);
+    }
+    function dragOverRow(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    function dragEnterRow(e) {
+        e.preventDefault();
+        const target = e.currentTarget;
+        if (target !== dragRowItem) {
+            target.style.border = '2px dashed #008275';
+        }
+    }
+    function dragLeaveRow(e) { e.currentTarget.style.border = '1px solid transparent'; }
+    function dropRow(e) {
+        e.preventDefault();
+        const target = e.currentTarget;
+        target.style.border = '1px solid transparent';
+        if (dragRowItem && dragRowItem !== target) {
+            const container = target.parentNode;
+            const siblings = Array.from(container.children);
+            const sourceIdx = siblings.indexOf(dragRowItem);
+            const targetIdx = siblings.indexOf(target);
+            if (sourceIdx < targetIdx) {
+                container.insertBefore(dragRowItem, target.nextSibling);
+            } else {
+                container.insertBefore(dragRowItem, target);
+            }
+        }
+    }
+    function dragEndRow(e) {
+        if(dragRowItem) dragRowItem.style.opacity = '1';
+        document.querySelectorAll('.info-row-item').forEach(el => { el.style.border = '1px solid transparent'; });
+        dragRowItem = null;
+        updatePreview();
+    }
+
+    function addInfoRow(k = '', v = '', savedId = null) {
+        const id = savedId || 'info-' + Date.now() + Math.floor(Math.random()*100);
+        
+        const html = `
+            <div class="info-row-item" id="${id}" draggable="true" ondragstart="dragStartRow(event)" ondragover="dragOverRow(event)" ondragenter="dragEnterRow(event)" ondragleave="dragLeaveRow(event)" ondrop="dropRow(event)" ondragend="dragEndRow(event)" style="display:flex; gap:5px; margin-bottom:8px; align-items: flex-start; padding: 4px; border: 1px solid transparent; border-radius: 6px; background: #fff;">
+                <div style="cursor: grab; padding: 8px 2px; color: #aaa; user-select: none;" title="드래그해서 순서 변경">≡</div>
+                <input type="text" class="info-k" value="${k}" placeholder="항목명" style="width:75px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" oninput="updatePreview()">
+                <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                    <textarea class="info-v" placeholder="내용 [아이콘:1] 사용 가능" style="width:100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; height: 35px; resize: vertical;" oninput="updatePreview()">${v}</textarea>
+                </div>
+                <button type="button" onclick="document.getElementById('${id}').remove(); updatePreview();" style="background:#ff4d4f; color:white; border:none; padding:8px 10px; border-radius:4px; cursor:pointer; font-weight:bold;">X</button>
+            </div>
+        `;
+        document.getElementById('info-rows-container').insertAdjacentHTML('beforeend', html);
+    }
+
+    // --- 본문 문단 드래그 앤 드롭 함수들 ---
+    let dragSecItem = null;
+    function dragStartSec(e) {
+        dragSecItem = e.currentTarget;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', '');
+        setTimeout(() => { dragSecItem.style.opacity = '0.4'; }, 0);
+    }
+    function dragOverSec(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    function dragEnterSec(e) {
+        e.preventDefault();
+        const target = e.currentTarget;
+        if (target !== dragSecItem) {
+            target.style.border = '2px dashed #008275';
+        }
+    }
+    function dragLeaveSec(e) { e.currentTarget.style.border = '1px solid #ddd'; }
+    function dropSec(e) {
+        e.preventDefault();
+        const target = e.currentTarget;
+        target.style.border = '1px solid #ddd';
+        if (dragSecItem && dragSecItem !== target) {
+            const container = target.parentNode;
+            const siblings = Array.from(container.children);
+            const sourceIdx = siblings.indexOf(dragSecItem);
+            const targetIdx = siblings.indexOf(target);
+            if (sourceIdx < targetIdx) {
+                container.insertBefore(dragSecItem, target.nextSibling);
+            } else {
+                container.insertBefore(dragSecItem, target);
+            }
+            updatePreview();
+        }
+    }
+    function dragEndSec(e) {
+        if(dragSecItem) dragSecItem.style.opacity = '1';
+        document.querySelectorAll('.section-block').forEach(el => el.style.border = '1px solid #ddd');
+        dragSecItem = null;
+    }
+
+
+    // --- 글로벌 시각적 표(Table) 생성기 함수들 ---
+    function addGlobalTable() {
+        const globalBg = document.getElementById('in-color').value;
+        const globalTxt = document.getElementById('in-text-color').value;
+        
+        // 초기 기본 표 생성 (2x2)
+        const newTable = [
+            [ {v: '제목1', bg: globalBg, c: globalTxt, bd: '#cccccc'}, {v: '제목2', bg: globalBg, c: globalTxt, bd: '#cccccc'} ],
+            [ {v: '내용1', bg: '#ffffff', c: '#333333', bd: '#cccccc'}, {v: '내용2', bg: '#ffffff', c: '#333333', bd: '#cccccc'} ]
+        ];
+        globalTablesStorage.push(newTable);
+        renderGlobalTables();
+        updatePreview();
+    }
+
+    function updateTableCell(tIdx, rIdx, cIdx, field, val) {
+        globalTablesStorage[tIdx][rIdx][cIdx][field] = val;
+        updatePreview();
+    }
+
+    function addTableRow(tIdx) {
+        const table = globalTablesStorage[tIdx];
+        const cols = table[0].length;
+        const newRow = [];
+        for(let i=0; i<cols; i++) newRow.push({v: '', bg: '#ffffff', c: '#333333', bd: '#cccccc'});
+        table.push(newRow);
+        renderGlobalTables();
+        updatePreview();
+    }
+    
+    function removeTableRow(tIdx) {
+        const table = globalTablesStorage[tIdx];
+        if (table.length > 1) { table.pop(); renderGlobalTables(); updatePreview(); }
+    }
+    
+    function addTableCol(tIdx) {
+        const table = globalTablesStorage[tIdx];
+        const globalBg = document.getElementById('in-color').value;
+        const globalTxt = document.getElementById('in-text-color').value;
+        table.forEach((row, rIdx) => {
+            if(rIdx === 0) row.push({v: '제목', bg: globalBg, c: globalTxt, bd: '#cccccc'});
+            else row.push({v: '내용', bg: '#ffffff', c: '#333333', bd: '#cccccc'});
+        });
+        renderGlobalTables();
+        updatePreview();
+    }
+    
+    function removeTableCol(tIdx) {
+        const table = globalTablesStorage[tIdx];
+        if (table[0].length > 1) {
+            table.forEach(row => row.pop());
+            renderGlobalTables();
+            updatePreview();
+        }
+    }
+    
+    function removeGlobalTable(tIdx) {
+        globalTablesStorage.splice(tIdx, 1);
+        renderGlobalTables();
+        updatePreview();
+    }
+
+    function renderGlobalTables() {
+        const container = document.getElementById('global-table-list');
+        if(!container) return;
+        container.innerHTML = '';
+        
+        globalTablesStorage.forEach((tableData, tIdx) => {
+            const wrap = document.createElement('div');
+            wrap.style = "border: 2px dashed #008275; padding: 10px; border-radius: 6px; margin-bottom: 15px; background: #fafafa;";
+            
+            let html = `<div style="display:flex; justify-content:space-between; margin-bottom:8px; align-items:center;">
+                <span style="font-weight:bold; color:#008275; font-size:14px; background: #e0f2f1; padding: 4px 8px; border-radius: 4px;">[표:${tIdx + 1}]</span>
+                <button type="button" onclick="removeGlobalTable(${tIdx})" style="background:#ff4d4f; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">표 전체 삭제</button>
+            </div>`;
+            
+            html += `<div style="overflow-x:auto;"><table style="border-collapse: collapse; min-width: 100%;">`;
+            tableData.forEach((row, rIdx) => {
+                html += `<tr>`;
+                row.forEach((cell, cIdx) => {
+                    html += `<td style="border:1px solid #ddd; padding:4px; min-width:120px; background:#fff;">
+                        <textarea oninput="updateTableCell(${tIdx}, ${rIdx}, ${cIdx}, 'v', this.value)" style="width:100%; height:45px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px; padding:6px; margin-bottom:6px; font-size:12px; resize:vertical;" placeholder="내용 (병합: [<] 또는 [^])">${cell.v}</textarea>
+                        <div style="display:flex; gap:4px; justify-content:center;">
+                            <label style="font-size:10px; color:#666; display:flex; flex-direction:column; align-items:center; cursor:pointer;">배경<input type="color" value="${cell.bg}" oninput="updateTableCell(${tIdx}, ${rIdx}, ${cIdx}, 'bg', this.value)" style="width:20px; height:20px; padding:0; border:none; cursor:pointer; margin-top:2px;"></label>
+                            <label style="font-size:10px; color:#666; display:flex; flex-direction:column; align-items:center; cursor:pointer;">글자<input type="color" value="${cell.c}" oninput="updateTableCell(${tIdx}, ${rIdx}, ${cIdx}, 'c', this.value)" style="width:20px; height:20px; padding:0; border:none; cursor:pointer; margin-top:2px;"></label>
+                            <label style="font-size:10px; color:#666; display:flex; flex-direction:column; align-items:center; cursor:pointer;">테두리<input type="color" value="${cell.bd}" oninput="updateTableCell(${tIdx}, ${rIdx}, ${cIdx}, 'bd', this.value)" style="width:20px; height:20px; padding:0; border:none; cursor:pointer; margin-top:2px;"></label>
+                        </div>
+                    </td>`;
+                });
+                html += `</tr>`;
+            });
+            html += `</table></div>`;
+            
+            html += `<div style="margin-top:10px; display:flex; gap:5px;">
+                <button type="button" onclick="addTableRow(${tIdx})" style="font-size:12px; padding:6px 12px; border:1px solid #008275; background:#fff; color:#008275; border-radius:4px; cursor:pointer; font-weight:bold;">+ 행 추가</button>
+                <button type="button" onclick="removeTableRow(${tIdx})" style="font-size:12px; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:4px; cursor:pointer;">- 행 삭제</button>
+                <button type="button" onclick="addTableCol(${tIdx})" style="font-size:12px; padding:6px 12px; border:1px solid #008275; background:#fff; color:#008275; border-radius:4px; cursor:pointer; font-weight:bold;">+ 열 추가</button>
+                <button type="button" onclick="removeTableCol(${tIdx})" style="font-size:12px; padding:6px 12px; border:1px solid #ccc; background:#fff; border-radius:4px; cursor:pointer;">- 열 삭제</button>
+            </div>`;
+            
+            wrap.innerHTML = html;
+            container.appendChild(wrap);
+        });
+    }
+
+    function triggerSecImageUpload(secId) { document.getElementById('file-input-' + secId).click(); }
+
+    function handleSecImageFiles(input, secId) {
+        if (!sectionImagesStorage[secId]) sectionImagesStorage[secId] = [];
+        const files = input.files;
+        if(files.length === 0) return;
+
+        let processed = 0;
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                sectionImagesStorage[secId].push({
+                    src: e.target.result, w: '100%', h: 'auto', x: 0, y: 0, scale: 1 
+                }); 
+                processed++;
+                if (processed === files.length) {
+                    input.value = ""; 
+                    renderImgManagementList(secId);
+                    updatePreview();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function removeSecImage(secId, index) {
+        if (sectionImagesStorage[secId]) {
+            sectionImagesStorage[secId].splice(index, 1); 
+            renderImgManagementList(secId);
+            updatePreview();
+        }
+    }
+
+    function renderImgManagementList(secId) {
+        const container = document.getElementById('img-list-' + secId);
+        if(!container) return;
+        container.innerHTML = '';
+        const imgs = sectionImagesStorage[secId] || [];
+        if (imgs.length === 0) {
+            container.innerHTML = '<div style="color:#aaa; font-size:11px; text-align:center; padding:5px;">등록된 본문 사진이 없습니다.</div>';
+            return;
+        }
+        imgs.forEach((imgObj, idx) => {
+            const src = typeof imgObj === 'string' ? imgObj : imgObj.src;
+            const item = document.createElement('div');
+            item.className = 'img-manage-item';
+            item.innerHTML = `
+                <img src="${src}">
+                <span style="flex:1; font-weight:bold; color:#008275;">[사진:${idx + 1}] 태그 매칭</span>
+                <button type="button" onclick="removeSecImage('${secId}', ${idx})" style="background:#ff4d4f; color:white; border:none; padding:3px 6px; border-radius:3px; cursor:pointer; font-weight:bold;">지우기</button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function addSectionUI(sec = {level: 1, title: "", content: ""}, initialImgs = []) {
+        const id = 'sec-' + Date.now() + Math.floor(Math.random() * 1000);
+        
+        const initialImgsObj = initialImgs.map(img => {
+            if (typeof img === 'string') return { src: img, w: '100%', h: 'auto', x: 0, y: 0, scale: 1 };
+            return img;
+        });
+        sectionImagesStorage[id] = initialImgsObj; 
+
+        const html = `
+            <div class="section-block" id="${id}" ondragstart="dragStartSec(event)" ondragover="dragOverSec(event)" ondragenter="dragEnterSec(event)" ondragleave="dragLeaveSec(event)" ondrop="dropSec(event)" ondragend="dragEndSec(event)" style="background: #fafafa; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center;">
+                    <div style="cursor: grab; padding: 0 4px; color: #aaa; user-select: none; font-size: 16px;" title="드래그해서 순서 변경" onmousedown="document.getElementById('${id}').setAttribute('draggable', 'true')" onmouseup="document.getElementById('${id}').removeAttribute('draggable')" onmouseleave="document.getElementById('${id}').removeAttribute('draggable')">≡</div>
+                    <select class="sec-level" onchange="updatePreview()" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-weight: bold;">
+                        <option value="1" ${sec.level === 1 ? 'selected' : ''}>1단계 (1.)</option>
+                        <option value="2" ${sec.level === 2 ? 'selected' : ''}>2단계 (1.1.)</option>
+                        <option value="3" ${sec.level === 3 ? 'selected' : ''}>3단계 (1.1.1.)</option>
+                    </select>
+                    <input type="text" class="sec-title" value="${sec.title}" oninput="updatePreview()" placeholder="문단 제목" style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                    <button type="button" onclick="delete sectionImagesStorage['${id}']; document.getElementById('${id}').remove(); updatePreview();" style="background: #ff4d4f; color: white; border: none; padding: 0 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">삭제</button>
+                </div>
+                <textarea class="sec-content" oninput="updatePreview()" placeholder="문단 내용 입력. [각주:내용], [스포일러:내용], [사진:1], [아이콘:1], [표:1] 사용 가능" style="width: 100%; height: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 8px; resize: vertical; box-sizing: border-box;">${sec.content}</textarea>
+                
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-add" onclick="triggerSecImageUpload('${id}')" style="margin: 0; padding: 6px 12px; background: #fff; border: 1px solid #008275; width: auto; font-size: 12px;">+ 사진 추가하기</button>
+                </div>
+                <input type="file" multiple accept="image/*" id="file-input-${id}" onchange="handleSecImageFiles(this, '${id}')" style="display:none;">
+                <div class="img-manage-list" id="img-list-${id}"></div>
+            </div>
+        `;
+        document.getElementById('sections-container').insertAdjacentHTML('beforeend', html);
+        renderImgManagementList(id);
+        updatePreview();
+    }
+
+    function generateFullHTML() {
+        const title = document.getElementById('in-title').value;
+        const color = document.getElementById('in-color').value;
+        const textColor = document.getElementById('in-text-color').value; 
+        const editTime = document.getElementById('in-edit-time').value;
+        const rawCategory = document.getElementById('in-category').value;
+        const spoiler = document.getElementById('in-spoiler').checked;
+        const infoTitle = document.getElementById('in-info-title').value;
+        const infoSub = document.getElementById('in-info-sub').value;
+        
+        const showExtra = document.getElementById('in-show-extra').checked;
+        document.getElementById('extra-settings-zone').style.display = showExtra ? 'block' : 'none';
+
+        const catLines = rawCategory.split('\n').map(l => l.trim()).filter(l => l.includes('|'));
+        const categoryHtml = catLines.map(line => {
+            let parts = line.split('|');
+            return `<a href="${parts.slice(1).join('|').trim()}" target="_blank" style="color: #0275d8; text-decoration: none;">${parts[0].trim()}</a>`;
+        }).join(' <span style="color: #333; font-weight: normal; margin: 0 4px;">|</span> ');
+
+        let infoRows = [];
+        document.querySelectorAll('.info-row-item').forEach(row => {
+            const id = row.id;
+            const k = row.querySelector('.info-k').value;
+            const v = row.querySelector('.info-v').value;
+            if (k || v) infoRows.push({ id, k, v });
+        });
+
+        let sections = [];
+        document.querySelectorAll('.section-block').forEach(block => {
+            const id = block.id;
+            sections.push({
+                id: id,
+                level: parseInt(block.querySelector('.sec-level').value),
+                title: block.querySelector('.sec-title').value,
+                content: block.querySelector('.sec-content').value,
+                images: sectionImagesStorage[id] || []
+            });
+        });
+
+        let fnIndex = 1;
+        let footnotesList = [];
+
+        // 글씨 꾸미기 태그들을 일괄 변환하는 함수
+        function applyFormatting(text) {
+            let res = text.replace(/\n/g, '<br>');
+            res = res.replace(/\[굵게:(.*?)\]/g, '<strong style="font-weight: 900;">$1</strong>');
+            res = res.replace(/\[링크:(.*?)\|([^\]]+)\]/g, '<a href="$2" target="_blank" style="color: #0275d8; text-decoration: underline;">$1</a>');
+            res = res.replace(/\[색상:(.*?)\|([^\]]+)\]/g, '<span style="color: $2;">$1</span>');
+            
+            // 신규 텍스트 꾸미기
+            res = res.replace(/\[취소선:(.*?)\]/g, '<span style="text-decoration: line-through; color: #999;">$1</span>');
+            res = res.replace(/\[밑줄:(.*?)\]/g, '<span style="text-decoration: underline;">$1</span>');
+            res = res.replace(/\[형광펜:([^\]|]+)(?:\|([^\]]+))?\]/g, function(m, t, c) {
+                let bg = c ? c.trim() : '#fff2cc';
+                return `<span style="background-color: ${bg};">${t}</span>`;
+            });
+
+            // 아이콘 파서
+            res = res.replace(/\[아이콘:(\d+)\]/g, function(match, indexStr) {
+                let idx = parseInt(indexStr) - 1;
+                if (globalIconStorage[idx]) {
+                    return `<img src="${globalIconStorage[idx]}" style="max-width:35px; max-height:35px; vertical-align:middle; border-radius:4px; margin: 0 2px; display:inline-block;" alt="아이콘">`;
+                }
+                return `[아이콘:${indexStr} 없음]`;
+            });
+
+            return res;
+        }
+
+        function parseText(text, secImages = [], secId = '') {
+            let html = applyFormatting(text);
+            
+            // --- 글로벌 시각적 표(Table) 매칭 및 병합 연산 파서 ---
+            html = html.replace(/\[표:(\d+)\]/g, function(match, tIdxStr) {
+                let idx = parseInt(tIdxStr) - 1;
+                let tData = globalTablesStorage[idx];
+                if (!tData) return `[표:${tIdxStr} 없음]`;
+                
+                // 1. 계산용 복제본 생성
+                let matrix = tData.map(row => row.map(cell => ({
+                    v: cell.v.trim(), bg: cell.bg, c: cell.c, bd: cell.bd,
+                    rowspan: 1, colspan: 1, hide: false, mergeTarget: null, mergedCells: []
+                })));
+
+                // 2. 가로 세로 병합 기호 탐색
+                for (let r = 0; r < matrix.length; r++) {
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        let cellText = matrix[r][c].v;
+                        if (cellText === '[<]' && c > 0) {
+                            matrix[r][c].mergeTarget = {r: r, c: c - 1};
+                        } else if (cellText === '[^]' && r > 0) {
+                            matrix[r][c].mergeTarget = {r: r - 1, c: c};
+                        }
+                    }
+                }
+
+                // 3. 병합의 뿌리(원본 셀) 찾기 함수
+                function getRoot(r, c) {
+                    let curr = matrix[r][c];
+                    if (curr.mergeTarget) return getRoot(curr.mergeTarget.r, curr.mergeTarget.c);
+                    return {r, c};
+                }
+
+                // 4. 모든 병합 대상을 숨김 처리하고 원본 셀에 기록
+                for (let r = 0; r < matrix.length; r++) {
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        if (matrix[r][c].mergeTarget) {
+                            matrix[r][c].hide = true;
+                            let root = getRoot(r, c);
+                            matrix[root.r][root.c].mergedCells.push({r, c});
+                        }
+                    }
+                }
+
+                // 5. rowspan, colspan 계산 (2x2 다중 병합도 완벽히 지원)
+                for (let r = 0; r < matrix.length; r++) {
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        let cell = matrix[r][c];
+                        if (!cell.hide && cell.mergedCells.length > 0) {
+                            let maxR = r, maxC = c;
+                            for (let mc of cell.mergedCells) {
+                                if (mc.r > maxR) maxR = mc.r;
+                                if (mc.c > maxC) maxC = mc.c;
+                            }
+                            cell.rowspan = maxR - r + 1;
+                            cell.colspan = maxC - c + 1;
+                        }
+                    }
+                }
+
+                // 6. 표 HTML 조립
+                let tHtml = '<div style="overflow-x: auto; margin: 15px 0;"><table style="width: 100%; border-collapse: collapse; font-size: 0.9em; min-width: 300px;">';
+                for (let r = 0; r < matrix.length; r++) {
+                    tHtml += '<tr>';
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        let cell = matrix[r][c];
+                        if (cell.hide) continue; // 병합당한 셀은 그리지 않음
+                        
+                        let cellTag = r === 0 ? 'th' : 'td';
+                        let fw = r === 0 ? 'font-weight:bold;' : '';
+                        let content = applyFormatting(cell.v); // 표 내부 꾸미기 적용
+                        
+                        let spanAttr = '';
+                        if (cell.colspan > 1) spanAttr += ` colspan="${cell.colspan}"`;
+                        if (cell.rowspan > 1) spanAttr += ` rowspan="${cell.rowspan}"`;
+
+                        tHtml += `<${cellTag} ${spanAttr} style="border: 1px solid ${cell.bd}; padding: 8px; background-color: ${cell.bg}; color: ${cell.c}; text-align: center; word-break: break-word; ${fw}">${content}</${cellTag}>`;
+                    }
+                    tHtml += '</tr>';
+                }
+                tHtml += '</table></div>';
+                return tHtml;
+            });
+
+            // --- 인용구 파서 ---
+            html = html.replace(/\[인용구:([^\]|]+)(?:\|([^\]]+))?\]/g, function(match, mainText, subText) {
+                let qHtml = `<div style="border-left: 3px solid ${color}; background-color: #f9f9f9; padding: 10px 15px; margin-bottom: 6px; font-family: 'Noto Sans JP', 'Pretendard', sans-serif; font-size: 0.85em; width: auto; max-width: 100%; box-sizing: border-box;">`;
+                if (subText) {
+                    qHtml += `<details style="cursor: pointer;"><summary style="list-style: none; outline: none; line-height: 1.6;"><style> summary::-webkit-details-marker { display: none; } </style>${mainText.trim()}</summary><div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #ddd; color: #666;">${subText.trim()}</div></details>`;
+                } else {
+                    qHtml += `<div style="line-height: 1.6;">${mainText.trim()}</div>`;
+                }
+                qHtml += `</div>`;
+                return qHtml;
+            });
+
+            // --- 각주 파서 ---
+            html = html.replace(/\[각주:(.*?)\]/g, function(match, fnContent) {
+                let fnHtml = `<span class="footnote-container" tabindex="0"><span class="footnote-text">[${fnIndex}]</span><span class="footnote-content"><span class="fn-num">[${fnIndex}]</span> ${fnContent}<span class="fn-close-hint">닫으려면 바깥을 클릭하세요</span></span></span>`;
+                footnotesList.push({ num: fnIndex, content: fnContent });
+                fnIndex++;
+                return fnHtml;
+            });
+
+            // --- 스포일러 파서 ---
+            html = html.replace(/\[스포일러:(.*?)\]/g, function(match, fnContent) {
+                let fnHtml = `<span class="footnote-container" tabindex="0"><span class="footnote-text">[스포일러]</span><span class="footnote-content"><span class="fn-num">[스포일러]</span> ${fnContent}<span class="fn-close-hint">닫으려면 바깥을 클릭하세요</span></span></span>`;
+                return fnHtml;
+            });
+
+            let usedImageIndices = new Set();
+            html = html.replace(/(?:\[사진:(\d+)(?:\|([^\]]+))?\])+/g, function(fullMatch) {
+                let matchData = [];
+                let regex = /\[사진:(\d+)(?:\|([^\]]+))?\]/g;
+                let m;
+                while ((m = regex.exec(fullMatch)) !== null) {
+                    matchData.push({ idx: parseInt(m[1]) - 1, source: m[2] ? m[2].trim() : "" });
+                }
+
+                let validImages = matchData.filter(item => secImages[item.idx]);
+                if (validImages.length === 0) return fullMatch;
+
+                let groupHtml = `<div class="wiki-img-flex-group" style="display: flex; gap: 8px; flex-direction: row; flex-wrap: nowrap; margin: 10px 0; width: 100%; box-sizing: border-box; justify-content: center;">`;
+                validImages.forEach(item => {
+                    usedImageIndices.add(item.idx);
+                    let imgObj = secImages[item.idx];
+                    let src = typeof imgObj === 'string' ? imgObj : imgObj.src;
+                    let x = imgObj.x || 0; let y = imgObj.y || 0; let scale = imgObj.scale || 1;
+
+                    groupHtml += `
+                    <div style="border: 1px solid #ccc; padding: 4px; background: #fff; flex: 1; max-width: calc(100% / ${validImages.length}); text-align: center; border-radius: 8px; box-sizing: border-box; overflow: hidden;">
+                        <div style="width: 100%; height: 100%; overflow: hidden; border-radius: 4px;">
+                            <img class="wiki-panzoom-img" data-type="section" data-secid="${secId}" data-imgidx="${item.idx}" src="${src}" style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0 auto; transform: translate(${x}px, ${y}px) scale(${scale}); cursor: grab; user-select: none;" draggable="false">
+                        </div>
+                        ${item.source ? `<div style="font-size: 11px; color: #888; margin-top: 4px; text-align: center; word-break: break-all;">ⓒ ${item.source}</div>` : ''}
+                    </div>`;
+                });
+                groupHtml += `</div>`;
+                return groupHtml;
+            });
+
+            html = html.replace(/\[사진:(\d+)(?:\|([^\]]+))?\]/g, function(match, indexStr, sourceText) {
+                let idx = parseInt(indexStr) - 1;
+                let source = sourceText ? sourceText.trim() : "";
+                let imgObj = secImages[idx];
+                
+                if(imgObj) {
+                    if (usedImageIndices.has(idx)) return ''; 
+                    usedImageIndices.add(idx);
+                    
+                    let src = typeof imgObj === 'string' ? imgObj : imgObj.src;
+                    let w = imgObj.w || '100%';
+                    let h = imgObj.h || 'auto';
+                    let x = imgObj.x || 0;
+                    let y = imgObj.y || 0;
+                    let scale = imgObj.scale || 1;
+                    
+                    let imgH = h === 'auto' ? 'auto' : '100%';
+
+                    return `
+                    <div style="margin: 10px 0; text-align: center; width: 100%; box-sizing: border-box; display: flex; justify-content: center;">
+                        <div class="wiki-resizable-wrap" data-secid="${secId}" data-imgidx="${idx}" style="border: 1px solid #ccc; padding: 5px; background: #fff; max-width: 100%; border-radius: 8px; box-sizing: border-box; resize: both; overflow: hidden; width: ${w}; height: ${h}; display: inline-block; position: relative;">
+                            <div style="width: 100%; height: 100%; overflow: hidden; border-radius: 4px; position: relative;">
+                                <img class="wiki-panzoom-img" data-type="section" data-secid="${secId}" data-imgidx="${idx}" src="${src}" style="width: 100%; height: ${imgH}; object-fit: cover; display: block; margin: 0 auto; transform: translate(${x}px, ${y}px) scale(${scale}); cursor: grab; user-select: none;" draggable="false">
+                            </div>
+                            ${source ? `<div style="font-size: 11px; color: #888; margin-top: 4px; text-align: center; word-break: break-all; position: relative; z-index: 2; background: #fff;">ⓒ ${source}</div>` : ''}
+                        </div>
+                    </div>`;
+                }
+                return `[사진:${indexStr} 없음]`;
+            });
+
+            return { parsedHtml: html, usedIndices: usedImageIndices };
+        }
+
+        let infoRowsHtml = '';
+        infoRows.forEach(row => {
+            let parsedV = parseText(row.v).parsedHtml;
+            infoRowsHtml += `<tr><td style="background-color: ${color}; color: ${textColor}; width: 30%; padding: 6px 4px; font-weight: bold; text-align: center; border: 1px solid #bbb;">${row.k}</td><td style="padding: 6px 8px; border: 1px solid #bbb; word-break: break-all; vertical-align: middle;">${parsedV}</td></tr>`;
+        });
+
+        let tocHtml = `<ul style="list-style: none; padding: 0; margin: 0;">`;
+        let bodyHtml = ``;
+        let counters = [0, 0, 0, 0];
+
+        sections.forEach(sec => {
+            counters[sec.level]++;
+            for(let i = sec.level + 1; i <= 3; i++) counters[i] = 0; 
+            let numStr = counters.slice(1, sec.level + 1).join('.');
+            let htmlId = 's-' + numStr.replace(/\./g, '-');
+
+            tocHtml += `<li style="padding-left: ${(sec.level - 1) * 12}px;"><a href="#${htmlId}" style="color: #0275d8; text-decoration: none;">${numStr}.</a> ${sec.title}</li>`;
+
+            let textResult = parseText(sec.content, sec.images, sec.id);
+            let parsedContent = textResult.parsedHtml;
+
+            let remainingImagesHtml = '';
+            let hasRemaining = false;
+            let rHtml = `<div style="display: flex; gap: 8px; flex-direction: row; flex-wrap: nowrap; margin-top: 15px; width:100%; justify-content: center;">`;
+            sec.images.forEach((imgObj, idx) => {
+                if (!textResult.usedIndices.has(idx)) {
+                    hasRemaining = true;
+                    let src = typeof imgObj === 'string' ? imgObj : imgObj.src;
+                    let x = imgObj.x || 0; let y = imgObj.y || 0; let scale = imgObj.scale || 1;
+                    rHtml += `<div style="border: 1px solid #ccc; padding: 4px; background: #fff; flex: 1; max-width: calc(100% / ${sec.images.length}); text-align: center; border-radius: 8px; overflow: hidden;">
+                        <div style="width: 100%; height: 100%; overflow: hidden; border-radius: 4px;">
+                            <img class="wiki-panzoom-img" data-type="section" data-secid="${sec.id}" data-imgidx="${idx}" src="${src}" style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0 auto; transform: translate(${x}px, ${y}px) scale(${scale}); cursor: grab; user-select: none;" draggable="false">
+                        </div>
+                    </div>`;
+                }
+            });
+            rHtml += `</div>`;
+            if (hasRemaining) remainingImagesHtml = rHtml;
+
+            let indentStyle = sec.level > 1 ? `padding-left: ${(sec.level - 1) * 12}px;` : '';
+            let fontSize = sec.level === 1 ? '1.4em' : sec.level === 2 ? '1.2em' : '1.15em'; 
+
+            bodyHtml += `
+            <div style="margin-top: 25px; width: 100%; box-sizing: border-box; ${indentStyle}">
+                <details open class="wiki-section">
+                    <summary style="list-style: none; outline: none; cursor: pointer; display: block; border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;">
+                        <h2 id="${htmlId}" class="wiki-heading-${sec.level}" style="font-size: ${fontSize}; font-weight: bold; margin: 0; display: flex; align-items: center; width: 100%;">
+                            <a href="#toc-top" style="color: #0275d8; text-decoration: none; margin-right: 6px; flex-shrink: 0;">${numStr}.</a> 
+                            <span class="toggle-text-wrap" style="flex: 1; display: flex; justify-content: space-between; align-items: center;"><span>${sec.title}</span></span>
+                        </h2>
+                    </summary>
+                    <div class="wiki-body-content-text" style="padding: 10px 0; background-color: transparent; line-height: 1.6; word-break: break-all;">
+                        ${parsedContent}
+                        ${remainingImagesHtml}
+                    </div>
+                </details>
+            </div>`;
+        });
+        tocHtml += `</ul>`;
+
+        let bottomFootnotesHtml = '';
+        footnotesList.forEach(fn => {
+            bottomFootnotesHtml += `<li style="margin-bottom: 6px;"><span style="color: #0275d8; margin-right: 5px;">[${fn.num}]</span> ${fn.content}</li>`;
+        });
+
+        let extraBoxHtml = '';
+        if (showExtra) {
+            const exTitle = document.getElementById('in-extra-title').value;
+            const exText = applyFormatting(document.getElementById('in-extra-text').value);
+            extraBoxHtml = `
+            <details style="margin: 0; padding: 0; border-top: 2px solid ${color};">
+                <summary style="background-color: ${color}; padding: 10px; text-align: center; cursor: pointer; font-size: 1em; color: ${textColor}; list-style: none; outline: none; font-weight: bold;">▼ ${exTitle} (접기/펴기)</summary>
+                <div style="padding: 15px; font-size: 0.95em; color: #444; background-color: #fff; line-height: 1.6;">
+                    ${srcExtraImg ? `<div style="text-align:center; margin-bottom:12px; border: 1px solid #ccc; padding: 5px; border-radius: 8px; overflow: hidden;">
+                        <div style="width: 100%; height: auto; overflow: hidden; border-radius: 4px; position: relative;">
+                            <img class="wiki-panzoom-img" data-type="extra" src="${srcExtraImg}" style="width: 100%; height: auto; display: block; margin: 0 auto; transform: translate(${extraTransform.x}px, ${extraTransform.y}px) scale(${extraTransform.scale}); cursor: grab; user-select: none;" draggable="false">
+                        </div>
+                    </div>` : ''}
+                    <div>${exText}</div>
+                </div>
+            </details>`;
+        }
+
+        const finalHtml = `
+<style>
+    .footnote-container { display: inline-block; position: relative; cursor: pointer; }
+    .footnote-text { font-size: 0.8em; color: #0275d8; vertical-align: super; font-weight: normal; }
+    .footnote-content { display: none; position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; background-color: #ffffff !important; color: #373a3c !important; border: 1px solid #cccccc !important; padding: 20px !important; width: 280px !important; max-width: 85vw !important; height: auto !important; min-height: min-content !important; box-sizing: border-box !important; white-space: normal !important; word-break: break-all !important; overflow-wrap: break-word !important; text-align: justify !important; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important; font-size: 0.9em !important; line-height: 1.6 !important; z-index: 9999999 !important; }
+    .footnote-container:hover .footnote-content { display: block !important; }
+    .fn-num { display: inline !important; color: #0275d8; font-weight: bold; margin-right: 5px; }
+    .fn-close-hint { display: block; margin-top: 15px; padding-top: 8px; border-top: 1px solid #eee; font-size: 0.75em; color: #999; text-align: center; }
+
+    details.toc-details summary::-webkit-details-marker { display: none; }
+    details.toc-details:not([open]) summary .toc-arrow { transform: rotate(-90deg); }
+    details.toc-details[open] summary .toc-arrow { transform: rotate(0deg); }
+
+    details.wiki-section summary::-webkit-details-marker { display: none; }
+    details.wiki-section:not([open]) summary h2 { opacity: 0.5; transition: opacity 0.2s ease-in-out; }
+    details.wiki-section[open] summary h2 { opacity: 1; transition: opacity 0.2s ease-in-out; }
+    details.wiki-section summary h2::before { content: '⌵'; display: inline-block; margin-right: 8px; font-size: 0.8em; color: #888; font-weight: bold; transition: transform 0.2s ease-in-out; }
+    details.wiki-section:not([open]) summary h2::before { transform: rotate(-90deg); }
+    details.wiki-section[open] summary h2::before { transform: rotate(0deg); }
+    
+    details.wiki-section:not([open]) summary h2 .toggle-text-wrap::after { content: '[펼치기]'; font-size: 0.5em; font-weight: normal; color: #0275d8; margin-left: auto; }
+    details.wiki-section[open] summary h2 .toggle-text-wrap::after { content: '[접기]'; font-size: 0.5em; font-weight: normal; color: #0275d8; margin-left: auto; }
+
+    @media screen and (max-width: 600px) {
+        .wiki-main-container { width: 100% !important; padding: 0 5px !important; }
+        .wiki-main-title { font-size: 1.7em !important; }
+        .wiki-section summary h2, .wiki-section summary h2.wiki-heading-2, .wiki-section summary h2.wiki-heading-3 { font-size: 1.05em !important; }
+        .wiki-body-content-text { font-size: 13px !important; line-height: 1.55 !important; }
+        .wiki-img-flex-group { gap: 4px !important; }
+        .wiki-img-flex-group div { border-radius: 4px !important; padding: 2px !important; min-width: 60px !important; }
+    }
+</style>
+
+<div class="wiki-main-container" style="font-family: sans-serif; color: #373a3c; width: 95%; max-width: 720px; margin: 0 auto; line-height: 1.4; box-sizing: border-box; background: white; padding: 15px;">
+
+    <h1 class="wiki-main-title" style="font-size: 2.2em; border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 5px; font-weight: bold; letter-spacing: -1px; word-break: keep-all;">${title}</h1>
+    <div style="text-align: right; font-size: 0.8em; color: #666; margin-bottom: 10px;">최근 수정 시각: ${editTime}</div>
+
+    <div style="border: 1px solid #ccc; padding: 5px 10px; background-color: #fff; margin-bottom: 20px; font-size: 0.9em; word-break: break-all;">
+        <span style="font-weight: bold;">분류:</span> ${categoryHtml}
+    </div>
+
+    ${spoiler ? `
+    <div style="border: 1px solid #bbb; margin-bottom: 25px;">
+        <div style="background-color: #f0ad4e; height: 4px;"></div>
+        <div style="padding: 10px 15px; text-align: center;">
+            <div style="font-size: 1em; font-weight: bold; margin-bottom: 3px;">문서에 <span style="color: #0275d8;">스포일러</span>가 포함되어 있습니다.</div>
+            <div style="font-size: 0.75em; color: #666;">이 문서가 설명하는 인물 등에 대한 반전 요소 등을 포함하고 있습니다.</div>
+        </div>
+    </div>` : ''}
+
+    <div style="margin: 0 auto 20px auto; width: 100%; max-width: 450px; border: 2px solid ${color}; border-radius: 4px; overflow: hidden; font-size: 0.9em; background-color: #fff; box-sizing: border-box; position: relative;">
+        <div style="background-color: ${color}; color: ${textColor}; text-align: center; padding: 10px 10px; border-bottom: 2px solid ${color};">
+            <div style="font-weight: 777; font-size: 1.8em; margin-bottom: 5px; line-height: 1.1;">${infoTitle}</div>
+            ${infoSub}
+        </div>
+        ${srcProfileImg ? `
+        <div style="padding: 5px; text-align: center; border-bottom: 2px solid ${color}; background-color: #fff; overflow: hidden; position: relative;">
+            <div style="width: 100%; height: auto; overflow: hidden; border-radius: 4px; position: relative;">
+                <img class="wiki-panzoom-img" data-type="profile" src="${srcProfileImg}" style="width: 100%; height: auto; display: block; margin: 0 auto; transform: translate(${profileTransform.x}px, ${profileTransform.y}px) scale(${profileTransform.scale}); cursor: grab; user-select: none;" alt="프로필" draggable="false">
+            </div>
+        </div>` : ''}
+        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; padding: 0; border-style: hidden;">
+            ${infoRowsHtml}
+        </table>
+        ${extraBoxHtml}
+    </div>
+    
+    <br>
+
+    <div id="toc-top" style="display: inline-block; border: 1px solid #d5d5d5; background: #fff; padding: 15px 25px 15px 15px; font-family: sans-serif; min-width: 250px; line-height: 1.8; margin-bottom: 20px;">
+        <details open class="toc-details">
+            <summary style="list-style: none; outline: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 1rem; font-weight: bold; margin-right: 20px;">목차</span>
+                <span class="toc-arrow" style="font-size: 0.8rem; color: #888; display: inline-block; transition: transform 0.3s ease-in-out;">∨</span>
+            </summary>
+            <div style="font-size: 0.9rem; color: #333; margin-top: 10px;">
+                ${tocHtml}
+            </div>
+        </details>
+    </div>
+
+    ${bodyHtml}
+
+    <div style="margin-top: 40px;">
+        <hr style="border: 0; border-top: 1px solid #ccc; margin-bottom: 10px;">
+        <ul style="list-style: none; padding: 0; font-size: 0.85em; line-height: 1.8; color: #555;">
+            ${bottomFootnotesHtml}
+        </ul>
+    </div>
+
+    <div style="margin-top: 50px; text-align: center; font-size: 11px; color: #aaa; font-family: sans-serif; line-height: 1.5; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;" oncontextmenu="return false;" onselectstart="return false;" ondragstart="return false;">
+        ⓒ 2026. kxxcho. All rights reserved.
+    </div>
+</div>
+`;
+        return finalHtml;
+    }
+
+    function updatePreview() {
+        document.getElementById('preview-area').innerHTML = generateFullHTML();
+    }
+
+   function copyHTML() {
+        const finalHtml = generateFullHTML();
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(finalHtml).then(() => {
+                alert("복사되었습니다! ( ᴗ ̫ ᴗ )");
+            }).catch(err => {
+                fallbackCopyTextToClipboard(finalHtml);
+            });
+        } else {
+            fallbackCopyTextToClipboard(finalHtml);
+        }
+    }
+
+    function fallbackCopyTextToClipboard(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+
+        document.body.appendChild(textArea);
+        
+        textArea.focus();
+        textArea.select();
+        
+        try {
+            const successful = document.execCommand('copy');
+            if (successful) {
+                alert("복사되었습니다! ( ᴗ ̫ ᴗ )");
+            } else {
+                alert("복사 실패 ㅠ.ㅠ 브라우저가 지원하지 않습니다.");
+            }
+        } catch (err) {
+            alert("복사 실패 ㅠ.ㅠ 브라우저 권한을 확인해주세요!");
+        }
+
+        document.body.removeChild(textArea);
+    }
+
+    // --- HTML 파일 다운로드 기능 ---
+    function downloadHTMLFile() {
+        const finalHtml = generateFullHTML();
+        const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "kxxchowiki_" + Date.now() + ".html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        alert("HTML 파일이 다운로드 되었습니다!\n\n넷리파이 드롭(Netlify Drop) 사이트에 이 파일을 던져 넣으면 바로 링크가 만들어집니다! ⁃ ⩊ ⁃");
+    }
+
+    function saveAsImage() {
+        const target = document.querySelector('#preview-area .wiki-main-container');
+        if (!target) return alert('저장할 화면이 없습니다.');
+
+        const btn = document.querySelector('.btn-save-img');
+        const originalText = btn.innerText;
+        btn.innerText = "wait...";
+        
+        html2canvas(target, { useCORS: true, backgroundColor: '#ffffff', scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'kxxchowiki_capture.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            btn.innerText = originalText;
+        }).catch(err => {
+            alert('이미지 저장 중 오류가 발생했습니다 ㅠ.ㅠ');
+            btn.innerText = originalText;
+        });
+    }
+
+    // --- 임시 저장 및 불러오기 기능 ---
+    function saveDraft() {
+        try {
+            let infoRows = [];
+            document.querySelectorAll('.info-row-item').forEach(row => {
+                infoRows.push({
+                    id: row.id,
+                    k: row.querySelector('.info-k').value,
+                    v: row.querySelector('.info-v').value
+                });
+            });
+
+            let sections = [];
+            document.querySelectorAll('.section-block').forEach(block => {
+                const id = block.id;
+                sections.push({
+                    id: id,
+                    level: parseInt(block.querySelector('.sec-level').value),
+                    title: block.querySelector('.sec-title').value,
+                    content: block.querySelector('.sec-content').value
+                });
+            });
+
+            const draft = {
+                title: document.getElementById('in-title').value,
+                color: document.getElementById('in-color').value,
+                textColor: document.getElementById('in-text-color').value,
+                editTime: document.getElementById('in-edit-time').value,
+                category: document.getElementById('in-category').value,
+                spoiler: document.getElementById('in-spoiler').checked,
+                infoTitle: document.getElementById('in-info-title').value,
+                infoSub: document.getElementById('in-info-sub').value,
+                showExtra: document.getElementById('in-show-extra').checked,
+                extraTitle: document.getElementById('in-extra-title').value,
+                extraText: document.getElementById('in-extra-text').value,
+                infoRows: infoRows,
+                sections: sections,
+                srcProfileImg: srcProfileImg,
+                profileTransform: profileTransform,
+                srcExtraImg: srcExtraImg,
+                extraTransform: extraTransform,
+                sectionImagesStorage: sectionImagesStorage,
+                globalTablesStorage: globalTablesStorage,
+                globalIconStorage: globalIconStorage
+            };
+
+            localStorage.setItem('kxxchowiki_draft', JSON.stringify(draft));
+            alert('임시 저장이 완료되었습니다₍ᐢ•ᴗ•ᐢ₎!\n(브라우저를 닫아도 내역이 유지됩니다)');
+        } catch (e) {
+            console.error(e);
+            alert('저장 실패 ㅠ.ㅠ\n올리신 사진의 용량이 너무 클 수 있습니다. 일부 사진을 지우고 다시 시도해주세요!');
+        }
+    }
+
+    function loadDraft() {
+        const saved = localStorage.getItem('kxxchowiki_draft');
+        if (!saved) {
+            alert('저장된 임시 데이터가 없습니다.');
+            return;
+        }
+        try {
+            const draft = JSON.parse(saved);
+            
+            document.getElementById('in-title').value = draft.title || '';
+            document.getElementById('in-color').value = draft.color || '#008275';
+            document.getElementById('in-text-color').value = draft.textColor || '#ffffff';
+            document.getElementById('in-edit-time').value = draft.editTime || '';
+            document.getElementById('in-category').value = draft.category || '';
+            document.getElementById('in-spoiler').checked = draft.spoiler || false;
+            document.getElementById('in-info-title').value = draft.infoTitle || '';
+            document.getElementById('in-info-sub').value = draft.infoSub || '';
+            document.getElementById('in-show-extra').checked = draft.showExtra || false;
+            document.getElementById('in-extra-title').value = draft.extraTitle || '';
+            document.getElementById('in-extra-text').value = draft.extraText || '';
+
+            srcProfileImg = draft.srcProfileImg || "";
+            profileTransform = draft.profileTransform || { x: 0, y: 0, scale: 1 };
+            srcExtraImg = draft.srcExtraImg || "";
+            extraTransform = draft.extraTransform || { x: 0, y: 0, scale: 1 };
+            sectionImagesStorage = draft.sectionImagesStorage || {};
+            globalTablesStorage = draft.globalTablesStorage || [];
+            globalIconStorage = draft.globalIconStorage || [];
+
+            renderGlobalIconList();
+            renderGlobalTables();
+
+            document.getElementById('info-rows-container').innerHTML = '';
+            if (draft.infoRows) {
+                draft.infoRows.forEach(row => addInfoRow(row.k, row.v, row.id));
+            }
+
+            document.getElementById('sections-container').innerHTML = '';
+            if (draft.sections) {
+                draft.sections.forEach(sec => {
+                    const oldId = sec.id;
+                    const oldImages = sectionImagesStorage[oldId] || [];
+                    delete sectionImagesStorage[oldId]; 
+                    addSectionUI(sec, oldImages); 
+                });
+            }
+
+            updatePreview();
+            alert('임시 저장된 데이터를 불러왔습니다! ⁃ ⩊ ⁃');
+        } catch (e) {
+            console.error(e);
+            alert('데이터를 불러오는 중 오류가 발생했습니다(๑_๑；)');
+        }
+    }
+
+    // --- 에디터 내 마우스 드래그 & 휠 기능 (크롭/리사이징) ---
+    let isDraggingImg = false;
+    let dragTarget = null;
+    let startX, startY;
+    let initialX, initialY;
+
+    document.addEventListener('mousedown', function(e) {
+        if (e.target.classList.contains('wiki-panzoom-img')) {
+            e.preventDefault();
+            isDraggingImg = true;
+            dragTarget = e.target;
+            dragTarget.style.cursor = 'grabbing';
+            startX = e.clientX;
+            startY = e.clientY;
+            
+            let type = dragTarget.dataset.type;
+            let state;
+            if (type === 'profile') state = profileTransform;
+            else if (type === 'extra') state = extraTransform;
+            else {
+                let secId = dragTarget.dataset.secid;
+                let idx = dragTarget.dataset.imgidx;
+                state = sectionImagesStorage[secId][idx];
+            }
+            initialX = state.x || 0;
+            initialY = state.y || 0;
+        }
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (!isDraggingImg || !dragTarget) return;
+        let dx = e.clientX - startX;
+        let dy = e.clientY - startY;
+        
+        let type = dragTarget.dataset.type;
+        let state;
+        if (type === 'profile') state = profileTransform;
+        else if (type === 'extra') state = extraTransform;
+        else {
+            let secId = dragTarget.dataset.secid;
+            let idx = dragTarget.dataset.imgidx;
+            state = sectionImagesStorage[secId][idx];
+        }
+        
+        state.x = initialX + dx;
+        state.y = initialY + dy;
+        dragTarget.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale || 1})`;
+    });
+
+    document.addEventListener('mouseup', function(e) {
+        if (isDraggingImg && dragTarget) {
+            dragTarget.style.cursor = 'grab';
+            isDraggingImg = false;
+            dragTarget = null;
+        }
+        
+        document.querySelectorAll('.wiki-resizable-wrap').forEach(wrap => {
+            let secId = wrap.dataset.secid;
+            let idx = wrap.dataset.imgidx;
+            if (secId && sectionImagesStorage[secId][idx]) {
+                let state = sectionImagesStorage[secId][idx];
+                let newW = wrap.style.width;
+                let newH = wrap.style.height;
+                if (state.w !== newW || state.h !== newH) {
+                    state.w = newW;
+                    state.h = newH;
+                }
+            }
+        });
+    });
+
+    document.addEventListener('wheel', function(e) {
+        if (e.target.classList.contains('wiki-panzoom-img')) {
+            e.preventDefault(); 
+            let type = e.target.dataset.type;
+            let state;
+            if (type === 'profile') state = profileTransform;
+            else if (type === 'extra') state = extraTransform;
+            else {
+                let secId = e.target.dataset.secid;
+                let idx = e.target.dataset.imgidx;
+                state = sectionImagesStorage[secId][idx];
+            }
+            
+            let zoom = e.deltaY < 0 ? 0.05 : -0.05;
+            state.scale = Math.max(0.1, (state.scale || 1) + zoom);
+            
+            e.target.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        }
+    }, { passive: false });
+
+
+    window.onload = function() {
+        if (localStorage.getItem('kxxchowiki_draft')) {
+            if (confirm('이전에 임시 저장된 데이터가 있습니다! 이어서 작성하시겠습니까?\n(취소를 누르면 초기 예시 화면이 나타납니다)')) {
+                loadDraft();
+                return;
+            }
+        }
+
+         // --- 초기 예시 데이터 로딩 ---
+        addInfoRow("항목명 1", "여기에 프로필 정보를 입력하세요 [각주: 각주 기능]");
+        addInfoRow("항목명 2", "왼쪽 버튼으로 계속 추가 가능합니다! 제한 X [각주:사용해주시는 모든 분들에게 감사드립니다!]");
+        addInfoRow("항목명 3", "위쪽 [아이콘 파일 추가하기]에 이미지를 넣고 [아이콘:1] 이렇게 매칭할 수 있어요");
+        addInfoRow("항목명 4", "스포일러 텍스트 추가 기능 << new! [스포일러: 여기는 숨겨진 내용입니다. 스포일러 내용을 적으시면 됩니다]");
+        addInfoRow("항목명 5", "[취소선:취소선 예시] 및 [밑줄:밑줄 예시] 적용 가능!");
+        addInfoRow("항목명 6", "[형광펜:형광펜 기본색상]과 [형광펜:커스텀 형광펜|#98d1c2] 적용 예시!");
+
+        const dummy1 = "https://via.placeholder.com/150x150/008275/fff?text=Image+1";
+        
+        // 초기 글로벌 표 더미데이터 삽입
+        globalTablesStorage.push([
+            [ {v:'분류1', bg:'#008275', c:'#ffffff', bd:'#cccccc'}, {v:'내용1', bg:'#008275', c:'#ffffff', bd:'#cccccc'}, {v:'특징1', bg:'#008275', c:'#ffffff', bd:'#cccccc'} ],
+            [ {v:'분류2', bg:'#ffffff', c:'#333333', bd:'#cccccc'}, {v:'내용2', bg:'#ffffff', c:'#333333', bd:'#cccccc'}, {v:'특징2', bg:'#ffffff', c:'#333333', bd:'#cccccc'} ],
+            [ {v:'[^]', bg:'#ffffff', c:'#333333', bd:'#cccccc'}, {v:'내용3', bg:'#ffffff', c:'#333333', bd:'#cccccc'}, {v:'특징3', bg:'#ffffff', c:'#333333', bd:'#cccccc'} ],
+            [ {v:'분류3', bg:'#c9ddda', c:'#333333', bd:'#98d1c2'}, {v:'내용4', bg:'#c9ddda', c:'#333333', bd:'#98d1c2'}, {v:'[<]', bg:'#c9ddda', c:'#333333', bd:'#98d1c2'} ]
+        ]);
+        renderGlobalTables();
+        
+        addSectionUI({ 
+            level: 1, 
+            title: "1단계 문단 제목", 
+            content: "[사진:1|출처입력]\n\n[굵게:예시 텍스트를 강조합니다] 일반 텍스트 [링크:이곳을 클릭하면 링크로 이동합니다|https://google.com]\n원하는 색상으로 텍스트를 바꿀 수 있습니다 -◡- [색상: 예시 색상 텍스트|#008275]\n\n[표:1]"     
+        }, [dummy1]);
+        
+        addSectionUI({     
+            level: 2, 
+            title: "2단계 하위 문단 제목", 
+            content: "[사진:1][사진:2|출처 예시]\n\n여러장 가로 배열 상태에서도 출처가 개별적으로 적용됩니다!" 
+        });
+    
+        addSectionUI({ 
+            level: 3, 
+            title: "3단계 세부적 문단 제목", 
+            content: "좌측의 ≡ 버튼을 눌러 문단 드래그 순서 변경도 가능해요!" 
+        });
+        
+        updatePreview();
+    };
+</script>
+
+</body>
+</html>
